@@ -1,0 +1,16 @@
+name: Hydraulic audit
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: python src/audit_benchmark.py
+      - run: python src/test_atlas_hypothesis.py
+      - run: git diff --exit-code -- reports/metrics.csv reports/by_cooler.csv
